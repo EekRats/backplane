@@ -38,11 +38,9 @@ def index():
     status_filter = request.args.get('status', '').strip()
     type_filter = request.args.get('type', '').strip()
 
-    # Only allow sorting by known columns; getattr() on arbitrary user input
-    # can pull non-column attributes and raise, which 500s (and with debug on
-    # would expose the interactive debugger).
+    # only sort by real columns, since this comes from the URL
     SORTABLE = {'part_id', 'name', 'type', 'manufacturer', 'year',
-                'status', 'condition', 'location'}
+                'interface', 'status', 'condition', 'location'}
     sort_by = request.args.get('sort', 'part_id')
     if sort_by not in SORTABLE:
         sort_by = 'part_id'
@@ -127,7 +125,7 @@ def add_component():
         existing = Component.query.filter_by(part_id=form.part_id.data).first()
         if existing:
             flash(f"A component with Part ID '{form.part_id.data}' already exists. Choose a different ID.", "error")
-            return render_template('add_component.html', form=form)
+            return render_template('add_component.html', form=form, type_groups=ComponentForm.TYPE_GROUPS)
         new = Component(
             part_id=form.part_id.data,
             name=form.name.data,
@@ -139,6 +137,7 @@ def add_component():
             specs=form.specs.data,
             location=form.location.data,
             status=form.status.data,
+            condition=form.condition.data,
             notes=form.notes.data,
             system=form.system_id.data
         )

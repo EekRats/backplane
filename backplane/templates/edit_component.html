@@ -5,7 +5,7 @@
     {{ form.hidden_tag() }}
     <label for="type">Type</label>
     <select name="type" id="type" class="form-control" required>
-        {% for group_label, options in form.type.choices %}
+        {% for group_label, options in form.TYPE_GROUPS %}
         <optgroup label="{{ group_label }}">
             {% for value, label in options %}
             <option value="{{value }}"
